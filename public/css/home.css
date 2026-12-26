@@ -15,6 +15,8 @@ pre{margin:0;font:500 14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:an
 @media(max-width:520px){header{column-gap:20px}header a{font-size:14px}header a::after{content:none}.nums{font-size:12px;tab-size:2;padding-inline:12px}}
 
 /* the city */
+/* the column is spelled out: left to itself, Safari adds a second one for the hint */
+@media(max-width:959px){.stage{grid-template-columns:minmax(0,1fr)}.stage>*,.say>*{grid-column:1}}
 @media(min-width:960px){.stage{grid-template-columns:minmax(0,470px) minmax(0,1fr)}}
 .say h1{font-size:clamp(32px,3.3vw,46px)}.say p{margin-top:16px}.say .win{margin-top:22px}.say h2{margin:22px 0 0}.say .win:first-child{margin-top:0}
 .nav a,.nav button{font-family:var(--mono);font-size:15px}
