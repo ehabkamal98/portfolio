@@ -1,29 +1,32 @@
 // The 3D scale model on the home page. Data comes from the projects table through #projects-data.
 {
 const $=i=>document.getElementById(i),say=$('say'),box=$('model'),lb=$('lb'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const P=JSON.parse($('projects-data').textContent),by=k=>P.find(p=>p.k===k),home=say.innerHTML;let cur=null,fly=()=>{};
+const P=JSON.parse($('projects-data').textContent),by=k=>P.find(p=>p.k===k),home=say.innerHTML;const small=matchMedia('(max-width:699px)'),touch=matchMedia('(pointer:coarse)').matches,tip=touch?'Drag to turn the city, tap a building to open it.':'Drag to turn the city, pick a building to open it.';let cur=null,back=null,fly=()=>{};
 // What each system does all day, shown over its building as the event it would fire. A project that is not listed stays quiet.
 const EVENTS={'raya-cx':'EmployeeEnrolled','drovox':'WaslSynced','cutebrains':'FeePaid','jinni-jts':'ServiceBooked','yozya':'BookingApproved','gymdues':'CheckoutCompleted','ehub':'VisitorApproved','rrs-complaints':'ComplaintReceived','e-serve':'OrderAssigned','university-bus':'BoardingScanned','capital-compass':'ReviewPosted','saudi-calendars':'EventPublished','majesty-school':'AdmissionSubmitted','transiic':'TripStatusChanged','instaprop':'WalletCredited','multi-brand':'ContentUpdated'};
 // Project text is typed in the admin panel, so it is escaped before it joins the page.
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function show(k,scroll){cur=k;const p=k&&by(k);
- say.innerHTML=p?`<div class="win"><pre><span class="t">Project</span>::<span class="f">firstWhere</span>(<span class="s">'slug'</span>, <span class="s">'${esc(p.k)}'</span>);</pre></div><h2>${esc(p.n)}</h2><p class="role">${esc(p.r)}</p><p>${esc(p.d)}</p><dl><div><dt>Inside</dt><dd>${esc(p.w)}</dd></div><div><dt>Built with</dt><dd class="js">[${String(p.s??'').split(', ').map(t=>`<span class="s">'${esc(t)}'</span>`).join(', ')}]</dd></div></dl><div class="nav">${p.u?`<a href="${esc(p.u)}">${esc(new URL(p.u).host)}</a>`:''}<button id="next">Next building</button></div>`:home;
- if(p){$('next').onclick=()=>{show(P[(P.indexOf(p)+1)%P.length].k);$('next').focus({preventScroll:true})}}
- $('stage').classList.toggle('on',!!p);$('out').hidden=!p;$('hint').textContent=p?'Drag to look around it.':'Each building is software I worked on. Drag to turn the city, pick a building to open it.';
+function show(k,scroll){cur=k;if(!k)back=null;const p=k&&by(k);
+ say.innerHTML=p?`<div class="win"><pre><span class="t">Project</span>::<span class="f">firstWhere</span>(<span class="s">'slug'</span>, <span class="s">'${esc(p.k)}'</span>);</pre></div><h2>${esc(p.n)}</h2><p class="role">${esc(p.r)}</p><p>${esc(p.d)}</p><dl><div><dt>Inside</dt><dd>${esc(p.w)}</dd></div><div><dt>Built with</dt><dd class="js">[${String(p.s??'').split(', ').map(t=>`<span class="s">'${esc(t)}'</span>`).join(', ')}]</dd></div></dl><div class="nav">${p.u?`<a href="${esc(p.u)}">${esc(new URL(p.u).host)}</a>`:''}<button id="next">Next building</button>${back===null?'':'<button id="list">Back to the list</button>'}</div>`:home;
+ if(p){$('next').onclick=()=>{show(P[(P.indexOf(p)+1)%P.length].k);$('next').focus({preventScroll:true})};if(back!==null)$('list').onclick=()=>{const b=back;show(null);b.focus({preventScroll:true});b.scrollIntoView({block:'center',behavior:still?'auto':'smooth'})}}
+ $('stage').classList.toggle('on',!!p);$('out').hidden=!p;$('hint').textContent=p?'Drag to look around it.':'Each building is software I worked on. '+tip;
  fly();if(scroll)$('stage').scrollIntoView({behavior:still?'auto':'smooth'})}
-$('idx').onclick=e=>{const b=e.target.closest('.it');if(b)show(b.dataset.k,1)};
+$('idx').onclick=e=>{const b=e.target.closest('.it');if(b){back=b;show(b.dataset.k,1)}};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-hit]');if(a)navigator.sendBeacon('/hit/'+a.dataset.hit)});
 $('out').onclick=()=>show(null);addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)show(null)});
 show(null);
-{const li=$('mail'),to=atob(li.dataset.at),a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span');a.href='mailto:'+to;b.textContent=to;s.textContent='From your own mail app';a.append(b,s);li.append(a);li.hidden=false}
+{const li=$('mail'),to=atob(li.dataset.at),a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span');a.href='mailto:'+to;b.textContent=to;s.textContent='From your own mail app';a.append(b,s);li.append(a);
+ if(navigator.clipboard){const c=document.createElement('button');c.type='button';c.className='copy';c.textContent='Copy';c.setAttribute('aria-label','Copy the email address');c.setAttribute('aria-live','polite');c.onclick=()=>navigator.clipboard.writeText(to).then(()=>{c.textContent='Copied';setTimeout(()=>{c.textContent='Copy'},2000)},()=>{});li.append(c)}li.hidden=false}
+// one press sends one message, and coming back with the browser button makes the form usable again
+{const f=$('form'),b=$('send');if(f){f.addEventListener('submit',()=>{b.disabled=true;b.textContent='Sending'});addEventListener('pageshow',()=>{b.disabled=false;b.textContent='Send message'})}}
 
 function model(){
 // four plots to a row, and as many rows as the projects need
 const S=5.1,rows=Math.max(4,...P.map(p=>p.z+1)),far=rows/4;
-const T=THREE,re=new T.WebGLRenderer({antialias:true,alpha:true});re.outputEncoding=T.sRGBEncoding;re.toneMapping=T.ACESFilmicToneMapping;re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;re.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const T=THREE,re=new T.WebGLRenderer({antialias:true,alpha:true});re.outputEncoding=T.sRGBEncoding;re.toneMapping=T.ACESFilmicToneMapping;re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;re.setPixelRatio(Math.min(devicePixelRatio||1,small.matches?1.75:2));
 const cv=re.domElement;box.insertBefore(cv,lb);
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(24,1,1,200),hemi=new T.HemisphereLight(0xffffff,0xcbb9b0,.6),sun=new T.DirectionalLight(0xfff1de,1),fill=new T.DirectionalLight(0xdfe2ff,.2);
-sun.position.set(-15,21,9);fill.position.set(12,8,-10);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.radius=5;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-17*far,right:17*far,top:17*far,bottom:-17*far,near:1,far:60});sc.add(hemi,sun,fill);
+sun.position.set(-15,21,9);fill.position.set(12,8,-10);sun.castShadow=true;sun.shadow.mapSize.setScalar(touch?2048:4096);sun.shadow.radius=5;sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-17*far,right:17*far,top:17*far,bottom:-17*far,near:1,far:60});sc.add(hemi,sun,fill);
 const mt=(c,r=.92,m=0)=>{const o=new T.MeshStandardMaterial({roughness:r,metalness:m});o.color.set(c).convertSRGBToLinear();return o};
 const glass=mt('#2c4650',.3,.2),dark=mt('#17131d'),white=mt('#e6dff0'),cap=[mt('#7a6aa3',.5),mt('#4f7f8c',.5)],tin=mt('#cfc6da',.35,.4),water=mt('#8fd3e2',.2,.1),line=mt('#efebea'),board=mt('#2d2539',.6),under=mt('#1d1727',.7),copper=mt('#d2a679',.45,.35),bit=mt('#ffc58f',.4);bit.emissive.set('#ff9d57');bit.emissiveIntensity=.9;
 const C=new T.BoxGeometry(1,1,1);C.translate(0,.5,0);const CY=new T.CylinderGeometry(.5,.5,1,28);CY.translate(0,.5,0);
@@ -77,9 +80,15 @@ for(const z of lanesZ)for(const x of lanesX)for(const a of TR)for(const b of TR)
 for(const g of pickable){const x=g.position.x,z=g.position.z,s=x<0?1:-1,lane=x+s*S/2;for(const o of[-.9,-.3,.3,.9]){flat(.55,.045,x+s*2.05,z+o);via(lane-s*.36,z+o,.07)}}
 // data on the traces
 const bits=[];if(!still)for(let i=0;i<14;i++){const ax=i%2,l=ax?lanesX:lanesZ,o=new T.Mesh(C,bit),tr=TR[(i*3)%4];o.scale.set(ax?.09:.42,.07,ax?.42:.09);sc.add(o);bits.push([o,ax,l[(i>>1)%l.length]+tr,(tr<0?1:-1)*(2.2+i%3*.7),i*3.7])}
+// Thousands of small boxes are slow on a phone, so the still ones that share a material become one mesh.
+const join=(root,skip=[])=>{const sets=new Map();root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert();
+ const walk=o=>{if(skip.includes(o))return;if(o.isMesh&&!o.isInstancedMesh){const k=o.material.uuid+o.castShadow+o.receiveShadow;sets.has(k)||sets.set(k,[]);sets.get(k).push(o)}o.children.forEach(walk)};walk(root);
+ for(const L of sets.values()){if(L.length<2)continue;const pos=[],nor=[];for(const o of L){const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld));pos.push(g.attributes.position.array);nor.push(g.attributes.normal.array);o.parent.remove(o)}
+  const flat=a=>{const r=new Float32Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){r.set(x,i);i+=x.length}return r},g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(flat(pos),3));g.setAttribute('normal',new T.BufferAttribute(flat(nor),3));const m=new T.Mesh(g,L[0].material);m.castShadow=L[0].castShadow;m.receiveShadow=L[0].receiveShadow;root.add(m)}};
+pickable.forEach(g=>join(g));join(sc,[...pickable,...bits.map(b=>b[0])]);
 // camera
 const V=(x,y,z)=>new T.Vector3(x,y,z),now={t:V(0,.6,0),d:60,a:.72,e:.62},to={t:V(0,.6,0),d:60,a:.72,e:.62};let hot=null,busy=true,seen=true;
-fly=()=>{const g=cur&&groups[cur],w=Math.max(1,1.12*box.clientHeight/box.clientWidth);if(g){const tall={raya:3,compass:2.6,cal:1.7,yozya:1.3,insta:1.5}[by(cur).b]||.75;to.t.set(g.position.x,tall,g.position.z);to.d=({raya:23,compass:21,cal:16.5}[by(cur).b]||13.5)*w;to.e=.5}else{to.t.set(0,.2,0);to.d=69*w*(1+(far-1)*.7);to.e=.62}
+fly=()=>{const g=cur&&groups[cur],k=box.clientHeight/box.clientWidth,w=small.matches&&!g?1.03*k:Math.max(1,1.12*k);if(g){const tall={raya:3,compass:2.6,cal:1.7,yozya:1.3,insta:1.5}[by(cur).b]||.75;to.t.set(g.position.x,tall,g.position.z);to.d=({raya:23,compass:21,cal:16.5}[by(cur).b]||13.5)*w;to.e=.5}else{to.t.set(0,.2,0);to.d=69*w*(1+(far-1)*.7);to.e=.62}
  to.a=Math.round((now.a-.72)/(Math.PI*2))*Math.PI*2+.72;if(still)Object.assign(now,{d:to.d,a:to.a,e:to.e}),now.t.copy(to.t);busy=true};
 const tint=new T.Color(),tick=()=>{let mv=false;for(const k in groups){const u=groups[k].userData,on=k===cur?1:k===hot?.45:0;for(const[m,base,f]of u.m){tint.set(u.h).convertSRGBToLinear();const w=base.clone().lerp(tint,f*on);if(Math.abs(w.r-m.color.r)+Math.abs(w.g-m.color.g)+Math.abs(w.b-m.color.b)>.003){m.color.lerp(w,still?1:.12);mv=true}}}return mv};
 hemi.color.set(0xe9e2ff);hemi.groundColor.set(0x3a2f4d);hemi.intensity=.75;sun.intensity=1.35;fill.intensity=.45;glass.emissive.set('#8fd3e2');glass.emissiveIntensity=.35;

@@ -39,7 +39,36 @@ pre{margin:0;font:500 14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:an
 
 /* contact */
 #contact{padding-block:clamp(56px,7vw,104px) 32px}.talk{margin-top:0;gap:36px}
-.talk .win>form,.talk .win>.ok{padding:24px 18px}.talk .ok{border:0}@media(min-width:900px){.talk .win>form,.talk .win>.ok{padding:28px 24px}}
-form.f{color:inherit}.f input,.f textarea{background:var(--bg)}.btn{background:var(--pick);color:#201929;font-family:var(--mono);font-size:16px}
-.ways{border-top:0}.ways b{font:600 18px/1.5 var(--mono)}.ways li:first-child a{padding-top:4px}
+.reach h2{margin-bottom:16px}.reach p{max-width:44ch;color:var(--soft)}
+.ways{order:0;border:0;margin-top:26px;display:grid;gap:12px}.ways li{border:0;display:flex;gap:8px}.ways li[hidden]{display:none}
+.ways a,.copy{background:var(--paper);border:1px solid var(--rule);border-radius:8px}.ways a{flex:1;padding:14px 18px}.ways b{font:600 17px/1.5 var(--mono)}.ways span{font-size:15px}.copy{padding:0 16px;font:500 14px/1 var(--mono);min-width:88px}
+.ways a:hover,.copy:hover{border-color:var(--pick);background:var(--bar)}.ways a:hover b{text-decoration:none}
+@media(min-width:860px){.talk{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px 6vw;align-items:start}}
+.talk .win>form,.talk .win>.ok{padding:24px 18px}.talk .ok{border:0}.ok .code{font:500 15px/1.6 var(--mono);margin-bottom:14px}.ok h3{font-size:24px;margin-bottom:10px}
+@media(min-width:900px){.talk .win>form,.talk .win>.ok{padding:28px 24px}}
+form.f{color:inherit;align-content:start}.f>.all,.f>.btn{grid-column:1/-1}@media(min-width:600px){form.f{grid-template-columns:1fr 1fr}}.f input,.f textarea{background:var(--bg)}.f input:focus,.f textarea:focus{outline:0;border-color:var(--pick);box-shadow:0 0 0 1px var(--pick)}
+.btn{background:var(--pick);color:#201929;font-family:var(--mono);font-size:16px}.btn:hover{background:var(--ink)}.btn:disabled{opacity:.6;cursor:default}
+.nb{white-space:nowrap}
 .foot{font-family:var(--mono);font-size:14px;margin-top:clamp(44px,6vw,80px)}
+
+/* phones: the city comes right after the first lines, and the lists are short enough to scan */
+@media(max-width:699px){
+header{padding-block:6px 4px;gap:0 18px}header b{min-height:36px}
+.stage{padding-block:20px 0}
+.stage:not(.on) .say{display:contents}
+.stage:not(.on) h1{font-size:30px}.stage:not(.on) .say>p{margin-top:8px;font-size:16px;line-height:1.5}
+.stage:not(.on) .model{order:1}.stage:not(.on) .say>.nav{order:2;margin-top:4px}.stage:not(.on) .hint{order:3;margin-top:8px}.stage:not(.on) .say>.win{order:4;margin-top:20px}
+.model{aspect-ratio:1/.84;width:auto;margin-inline:calc(-1*max(18px,4.5vw));border-radius:0}
+.stage:not(.on) .nav{display:grid;grid-template-columns:auto 1fr;gap:10px}.stage:not(.on) .nav a{justify-content:center;min-height:48px;padding:0 12px;font-size:14px;text-decoration:none;border:1px solid var(--rule);border-radius:6px;white-space:nowrap}.stage:not(.on) .nav a:first-child{background:var(--pick);border-color:var(--pick);color:#201929}
+.hint{font-size:14px}
+.nums>span{padding-left:44px;text-indent:-16px}.nums>span::before{text-indent:0}
+section,#contact{padding-block:48px 0}h2{margin-bottom:20px}#contact{padding-bottom:20px}
+#projects .win+.win{margin-top:20px}
+.it{gap:4px;padding:15px 16px}.it b{font-size:16px}.it .r{font-size:15px}.it .js{display:none}
+.it>span:nth-child(2){font-size:15px;line-height:1.5;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.json{padding:14px 16px;font-size:14px;line-height:1.65}.json dl>div{padding:6px 0 6px 14px}
+.tests>div{padding:16px}.tests h3,.tests div::after{font-size:14px}.tests p{font-size:16px;line-height:1.5;margin:6px 0;padding-left:14px}
+.talk{gap:24px}.reach h2{margin-bottom:10px}.reach p{font-size:16px;line-height:1.5}.ways{margin-top:18px;gap:10px}.ways a{padding:11px 14px}.ways b{font-size:15px}.copy{min-width:76px;padding:0 12px}.say pre:not(.nums){font-size:12px}
+form.f{gap:16px}.talk .win>form,.talk .win>.ok{padding:18px 16px}.f textarea{min-height:120px}.btn{justify-self:stretch;justify-content:center}
+.foot{margin-top:28px}.foot span{margin-left:0}
+}
