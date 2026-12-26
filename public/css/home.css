@@ -33,7 +33,7 @@ pre{margin:0;font:500 14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:an
 @media(min-width:900px){.it{grid-template-columns:290px minmax(0,1fr) 270px;padding:26px 24px}}
 
 /* stack.json */
-.json{padding:18px;font:500 16px/1.75 var(--mono)}.json dl>div{display:grid;gap:0 18px;padding:10px 0 10px 20px}.json dd{color:var(--soft)}@media(min-width:900px){.json{padding:22px 24px}.json dl>div{grid-template-columns:250px minmax(0,1fr)}}
+.json{padding:18px;font:500 16px/1.75 var(--mono)}.json dl>div{display:grid;gap:0 18px;padding:7px 0 7px 20px}.json dd{color:var(--soft)}@media(min-width:900px){.json{padding:22px 24px}.json dl>div{grid-template-columns:250px minmax(0,1fr)}}
 
 /* HowIWorkTest.php */
 .tests{display:grid}.tests>div{padding:24px 18px;border-top:1px solid var(--rule)}.tests>div:first-child{border-top:0}.tests h3,.tests div::after{font:500 16px/1.6 var(--mono);letter-spacing:0;text-wrap:wrap}.tests p{margin:10px 0 10px;padding-left:20px;border-left:2px solid var(--rule);max-width:60ch}.tests div::after{content:"});";color:var(--soft)}
@@ -68,7 +68,7 @@ section,#contact{padding-block:48px 0}h2{margin-bottom:20px}#contact{padding-bot
 #projects .win+.win{margin-top:20px}
 .it{gap:4px;padding:15px 16px}.it b{font-size:16px}.it .r{font-size:15px}.it .js{display:none}
 .it>span:nth-child(2){font-size:15px;line-height:1.5;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-.json{padding:14px 16px;font-size:14px;line-height:1.65}.json dl>div{padding:6px 0 6px 14px}
+.json dd .s{white-space:nowrap}.json{padding:14px 16px;font-size:14px;line-height:1.65}.json dl>div{padding:6px 0 6px 14px}
 .tests>div{padding:16px}.tests h3,.tests div::after{font-size:14px}.tests p{font-size:16px;line-height:1.5;margin:6px 0;padding-left:14px}
 .talk{gap:24px}.reach h2{margin-bottom:10px}.reach p{font-size:16px;line-height:1.5}.ways{margin-top:18px;gap:10px}.ways a{padding:11px 14px}.ways b{font-size:15px}.copy{min-width:76px;padding:0 12px}.say pre:not(.nums){font-size:12px}
 form.f{gap:16px}.talk .win>form,.talk .win>.ok{padding:18px 16px}.f textarea{min-height:120px}.btn{justify-self:stretch;justify-content:center}
