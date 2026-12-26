@@ -21,17 +21,37 @@ if command -v ss >/dev/null && ss -ltnp 'sport = :80' | grep -q LISTEN && ! ss -
     stop "Another program is using port 80. Nothing was changed. Send me the line above."
 fi
 
+# The other sites must be healthy before anything changes.
+if command -v nginx >/dev/null; then
+    nginx -t 2>/dev/null || stop "nginx already has a problem in another site. Run: nginx -t"
+    if grep -rlsE "server_name[^;]*[[:space:]](www\\.)?${DOMAIN//./\\.}[[:space:];]" /etc/nginx/sites-enabled /etc/nginx/conf.d | grep -v portfolio; then
+        stop "The file above already serves $DOMAIN."
+    fi
+fi
+
 say "Installing packages"
 export DEBIAN_FRONTEND=noninteractive
+# Other sites may rely on the version behind the plain "php" command, so it is put back afterwards.
+OLD_PHP=$(readlink -f /usr/bin/php 2>/dev/null || true)
 apt-get update -q
 if ! apt-cache show php8.3-fpm >/dev/null 2>&1; then
     apt-get install -yq software-properties-common
     add-apt-repository -y ppa:ondrej/php
     apt-get update -q
 fi
-apt-get install -yq nginx supervisor certbot python3-certbot-nginx unzip curl \
-    php8.3-fpm php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip
-command -v composer >/dev/null || apt-get install -yq --no-install-recommends composer
+# Only what is missing. Installed packages are left at the version they have.
+WANT="php8.3-fpm php8.3-cli php8.3-sqlite3 php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip unzip curl supervisor"
+command -v nginx >/dev/null || WANT="$WANT nginx"
+command -v certbot >/dev/null || WANT="$WANT certbot python3-certbot-nginx"
+apt-get install -yq --no-upgrade --no-install-recommends $WANT
+if [ -n "$OLD_PHP" ] && [ -x "$OLD_PHP" ] && [ "$(readlink -f /usr/bin/php)" != "$OLD_PHP" ]; then
+    update-alternatives --set php "$OLD_PHP"
+    echo "The php command stays at $OLD_PHP."
+fi
+if ! command -v composer >/dev/null; then
+    curl -fsSL https://getcomposer.org/download/latest-stable/composer.phar -o /usr/local/bin/composer
+    chmod +x /usr/local/bin/composer
+fi
 
 say "Setting up the site"
 cd "$APP"
@@ -62,10 +82,14 @@ if [ ! -f "$SITE" ]; then
     sed "s/example\.com/$DOMAIN/g" deploy/nginx.conf > "$SITE"
 fi
 ln -sfn "$SITE" /etc/nginx/sites-enabled/portfolio
-nginx -t
-systemctl reload nginx 2>/dev/null || systemctl restart nginx
+if ! nginx -t; then
+    rm -f /etc/nginx/sites-enabled/portfolio
+    stop "nginx does not accept the new site, so it was taken out again. The other sites were not touched."
+fi
+systemctl reload nginx
 cp deploy/portfolio-worker.conf /etc/supervisor/conf.d/portfolio-worker.conf
-supervisorctl reread && supervisorctl update
+supervisorctl reread
+supervisorctl update portfolio-worker
 if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then
     ufw allow 'Nginx Full'
 fi
