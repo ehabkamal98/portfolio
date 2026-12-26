@@ -48,10 +48,6 @@ if [ -n "$OLD_PHP" ] && [ -x "$OLD_PHP" ] && [ "$(readlink -f /usr/bin/php)" != 
     update-alternatives --set php "$OLD_PHP"
     echo "The php command stays at $OLD_PHP."
 fi
-if ! command -v composer >/dev/null; then
-    curl -fsSL https://getcomposer.org/download/latest-stable/composer.phar -o /usr/local/bin/composer
-    chmod +x /usr/local/bin/composer
-fi
 
 say "Setting up the site"
 cd "$APP"
